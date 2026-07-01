@@ -1,0 +1,927 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ISTQB подготовка</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+        }
+        body {
+            background: #f5f7fc;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            margin: 20px;
+        }
+        .app {
+            max-width: 940px;
+            width: 100%;
+            background: white;
+            border-radius: 28px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.08);
+            padding: 24px 28px 32px;
+        }
+        .tabs-container {
+            margin-bottom: 28px;
+            border-bottom: 1px solid #e6eef4;
+            padding-bottom: 14px;
+        }
+        .tab-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+            justify-content: center;
+        }
+        .tab-row.top-row {
+            margin-bottom: 8px;
+        }
+        .tab-row.bottom-row {
+            margin-top: 8px;
+        }
+        .tab {
+            padding: 8px 14px;
+            border-radius: 40px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            background: #f0f4fa;
+            color: #1f2a44;
+            border: 1px solid transparent;
+            cursor: pointer;
+            transition: all 0.15s;
+            white-space: nowrap;
+            text-align: center;
+        }
+        .tab:hover:not(.disabled) {
+            background: #e0e9f5;
+        }
+        .tab.active {
+            background: #1f2a44;
+            color: white;
+            border-color: #1f2a44;
+        }
+        .tab.disabled {
+            opacity: 0.4;
+            pointer-events: none;
+            background: #eef3f9;
+            color: #7b8ba3;
+        }
+        .tab.result-tab {
+            background: #dce6f0;
+            color: #1f2a44;
+        }
+        .tab.result-tab.active {
+            background: #1f2a44;
+            color: white;
+        }
+        .tab.status-correct {
+            background: #c8e6c9 !important;
+            color: #1e4a1e !important;
+            border-color: #81c784;
+        }
+        .tab.status-wrong {
+            background: #ffcdd2 !important;
+            color: #8b1e1e !important;
+            border-color: #ef9a9a;
+        }
+        .tab.status-unanswered {
+            background: #fff9c4 !important;
+            color: #6d5a00 !important;
+            border-color: #fff176;
+        }
+        .tab.status-answered {
+            /* сохраняем стандартный цвет */
+        }
+        .tab.status-correct.active, .tab.status-wrong.active, .tab.status-unanswered.active {
+            filter: brightness(0.95);
+        }
+        .tab.question-tab {
+            flex: 1 0 calc(10% - 6px);
+            min-width: 60px;
+            max-width: calc(10% - 6px);
+            padding: 8px 4px;
+            font-size: 0.8rem;
+        }
+        .tab.start-tab, .tab.result-tab {
+            flex: 1 0 100%;
+            max-width: 100%;
+        }
+
+        .content {
+            min-height: 320px;
+        }
+        .page {
+            display: none;
+        }
+        .page.active {
+            display: block;
+        }
+
+        .welcome h2 {
+            margin-top: 0;
+            font-weight: 600;
+            color: #0b1a31;
+        }
+        .welcome p {
+            color: #2a3d5e;
+            line-height: 1.5;
+        }
+        .upload-section {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px;
+            margin: 18px 0 12px;
+        }
+        .btn {
+            background: white;
+            border: 1px solid #cfdceb;
+            padding: 10px 26px;
+            border-radius: 40px;
+            font-weight: 500;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.15s;
+            color: #1f2a44;
+        }
+        .btn-primary {
+            background: #1f2a44;
+            border-color: #1f2a44;
+            color: white;
+        }
+        .btn-primary:hover {
+            background: #2f3e62;
+        }
+        .btn-outline:hover {
+            background: #eef3fa;
+        }
+        .btn-download {
+            background: #4a7c59;
+            border-color: #4a7c59;
+            color: white;
+        }
+        .btn-download:hover {
+            background: #3d6b4b;
+        }
+        .btn-chapter {
+            background: #e8edf5;
+            border-color: #c5d0e0;
+            color: #1f2a44;
+        }
+        .btn-chapter:hover {
+            background: #d5dff0;
+        }
+        .file-info {
+            color: #3a5a7a;
+            font-size: 0.9rem;
+            margin-top: 8px;
+        }
+
+        .question-area {
+            background: #fafcff;
+            padding: 8px 0;
+        }
+        .question-text {
+			font-size: 1.2rem;
+			font-weight: 500;
+			margin-bottom: 24px;
+			color: #0b1a31;
+			min-height: 3.6em;
+			line-height: 1.5;
+			display: flex;
+			align-items: center;
+		}
+
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-bottom: 28px;
+        }
+        .option-item {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            background: #f7faff;
+            padding: 14px 18px;
+            border-radius: 16px;
+            border: 1px solid #e6edf6;
+            transition: background 0.1s;
+            cursor: pointer;
+            min-height: 56px;
+            height: auto;
+        }
+        .option-item:hover {
+            background: #eef6ff;
+        }
+        .option-item input[type="radio"],
+        .option-item input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            min-width: 20px;
+            min-height: 20px;
+            accent-color: #1f2a44;
+            flex-shrink: 0;
+            pointer-events: none;
+            margin: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .option-item label {
+            flex: 1;
+            cursor: pointer;
+            color: #1b2b4a;
+            font-weight: 450;
+            pointer-events: none;
+            line-height: 1.4;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .option-item .emoji-indicator {
+            font-size: 1.3rem;
+            margin-left: auto;
+            padding-left: 8px;
+            pointer-events: none;
+            flex-shrink: 0;
+            display: inline-block;
+            vertical-align: middle;
+        }
+        .option-item.correct-answer {
+            background: #e8f5e9;
+            border-color: #66bb6a;
+        }
+        .option-item.wrong-answer {
+            background: #ffebee;
+            border-color: #ef5350;
+        }
+        .option-item.neutral-answer {
+            background: #f7faff;
+            border-color: #e6edf6;
+        }
+
+        .nav-buttons {
+            display: flex;
+            gap: 14px;
+            flex-wrap: wrap;
+            margin-top: 12px;
+            border-top: 1px solid #e6eef4;
+            padding-top: 20px;
+        }
+        .btn:disabled {
+            opacity: 0.4;
+            pointer-events: none;
+        }
+        .btn-finish {
+            background: #c93a3a;
+            border-color: #c93a3a;
+            color: white;
+        }
+        .btn-finish:hover {
+            background: #b02e2e;
+        }
+
+        .results-grid {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px 40px;
+            background: #f8fbfe;
+            padding: 24px;
+            border-radius: 24px;
+            margin: 10px 0 24px;
+        }
+        .result-item {
+            display: flex;
+            flex-direction: column;
+        }
+        .result-item .label {
+            font-size: 0.85rem;
+            color: #4a6380;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+        .result-item .value {
+            font-size: 2.2rem;
+            font-weight: 700;
+            color: #0b1a31;
+        }
+        .result-item .value.perc {
+            font-size: 2.6rem;
+        }
+        .pass-message {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: #1b7a3d;
+            margin: 8px 0 16px;
+        }
+        .fail-message {
+            color: #b13e3e;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0,0,0,0.3);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+        .modal-overlay.open {
+            display: flex;
+        }
+        .modal-box {
+            background: white;
+            padding: 30px 36px;
+            border-radius: 32px;
+            max-width: 400px;
+            width: 90%;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            text-align: center;
+        }
+        .modal-box p {
+            font-size: 1.2rem;
+            margin: 10px 0 24px;
+            color: #1a2d4a;
+        }
+        .modal-actions {
+            display: flex;
+            gap: 16px;
+            justify-content: center;
+        }
+
+        @media (max-width: 700px) {
+            .tab.question-tab {
+                flex: 1 0 calc(20% - 6px);
+                min-width: 50px;
+                max-width: calc(20% - 6px);
+            }
+            .app { padding: 16px; }
+        }
+    </style>
+</head>
+<body>
+<div class="app" id="app">
+    <div class="tabs-container" id="tabContainer">
+        <div class="tab-row top-row">
+            <div class="tab start-tab active" data-tab="start">Начало</div>
+        </div>
+        <div class="tab-row" id="questionsRow"></div>
+        <div class="tab-row bottom-row">
+            <div class="tab result-tab disabled" data-tab="results">Результаты</div>
+        </div>
+    </div>
+
+    <div class="content">
+        <div class="page active" id="pageStart">
+            <div class="welcome">
+                <h2>📘 ISTQB тренировка</h2>
+                <p>Вы можете скачать шаблон и загрузить свой набор вопросов для тестирования</p>
+                
+                <div class="upload-section">
+                    <button class="btn btn-primary" id="uploadBtn">📂 Загрузить вопросы</button>
+                    <input type="file" id="fileInput" accept=".json" style="display:none">
+                    <button class="btn btn-download" id="downloadTemplateBtn">📄 Скачать шаблон</button>
+                </div>
+                
+                <p style="margin-top: 16px; font-weight: 500;">Или выберите готовый набор вопросов:</p>
+                <div class="upload-section">
+                    <button class="btn btn-chapter" data-chapter="1">Глава 1</button>
+                    <button class="btn btn-chapter" data-chapter="2">Глава 2</button>
+                    <button class="btn btn-chapter" data-chapter="3">Глава 3</button>
+                    <button class="btn btn-chapter" data-chapter="4">Глава 4</button>
+                    <button class="btn btn-chapter" data-chapter="5">Глава 5</button>
+                    <button class="btn btn-chapter" data-chapter="all">Все главы</button>
+                </div>
+                
+                <div class="file-info" id="fileInfo">Файл не выбран</div>
+            </div>
+        </div>
+
+        <div class="page" id="pageQuestion">
+            <div class="question-area">
+                <div class="question-text" id="questionText">Вопрос загружается...</div>
+                <div class="options" id="optionsContainer"></div>
+                <div class="nav-buttons">
+                    <button class="btn btn-outline" id="prevBtn">◀ Предыдущий</button>
+                    <button class="btn btn-primary" id="nextBtn">Следующий ▶</button>
+                    <button class="btn btn-finish" id="finishBtn" style="display:none;">Завершить</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="page" id="pageResults">
+            <h2 style="margin-top: 0;">📊 Результаты теста</h2>
+            <div class="results-grid" id="resultsGrid">
+                <div class="result-item"><span class="label">Пройдено вопросов</span><span class="value" id="answeredCount">0</span></div>
+                <div class="result-item"><span class="label">Не отвечено</span><span class="value" id="unansweredCount">40</span></div>
+                <div class="result-item"><span class="label">Верных ответов</span><span class="value" id="correctCount">0</span></div>
+                <div class="result-item"><span class="label">Процент верных</span><span class="value perc" id="percentCorrect">0%</span></div>
+            </div>
+            <div id="passMessage" class="pass-message"></div>
+            <button class="btn btn-primary" id="resetBtn" style="margin-top: 12px;">🔄 Начать снова</button>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="confirmModal">
+        <div class="modal-box">
+            <p>Вы точно хотите завершить тест?</p>
+            <div class="modal-actions">
+                <button class="btn btn-outline" id="modalReturn">Вернуться</button>
+                <button class="btn btn-finish" id="modalConfirm">Завершить</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        const state = {
+            questions: [],
+            userAnswers: [],
+            currentIndex: 0,
+            totalQuestions: 40,
+            testFinished: false,
+            questionsLoaded: false,
+        };
+
+        // Маппинг кнопок к файлам
+        const chapterFiles = {
+            1: 'quest1.json',
+            2: 'quest2.json',
+            3: 'quest3.json',
+            4: 'quest4.json',
+            5: 'quest5.json',
+            all: 'allquests.json'
+        };
+
+        const tabContainer = document.getElementById('tabContainer');
+        const questionsRow = document.getElementById('questionsRow');
+        const fileInput = document.getElementById('fileInput');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const downloadTemplateBtn = document.getElementById('downloadTemplateBtn');
+        const fileInfo = document.getElementById('fileInfo');
+
+        const pageStart = document.getElementById('pageStart');
+        const pageQuestion = document.getElementById('pageQuestion');
+        const pageResults = document.getElementById('pageResults');
+
+        const questionText = document.getElementById('questionText');
+        const optionsContainer = document.getElementById('optionsContainer');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const finishBtn = document.getElementById('finishBtn');
+
+        const answeredCount = document.getElementById('answeredCount');
+        const unansweredCount = document.getElementById('unansweredCount');
+        const correctCount = document.getElementById('correctCount');
+        const percentCorrect = document.getElementById('percentCorrect');
+        const passMessage = document.getElementById('passMessage');
+        const resetBtn = document.getElementById('resetBtn');
+
+        const confirmModal = document.getElementById('confirmModal');
+        const modalReturn = document.getElementById('modalReturn');
+        const modalConfirm = document.getElementById('modalConfirm');
+
+        function buildTabs() {
+            questionsRow.innerHTML = '';
+            for (let i = 1; i <= state.totalQuestions; i++) {
+                const tab = document.createElement('div');
+                tab.className = 'tab question-tab disabled';
+                tab.dataset.tab = 'q' + i;
+                tab.textContent = i;
+                tab.title = 'Вопрос ' + i;
+                questionsRow.appendChild(tab);
+            }
+
+            if (!state.questionsLoaded) {
+                document.querySelectorAll('.tab.question-tab, .tab.result-tab').forEach(t => t.classList.add('disabled'));
+            } else {
+                document.querySelectorAll('.tab.question-tab').forEach(t => t.classList.remove('disabled'));
+                document.querySelector('.tab.result-tab').classList.add('disabled');
+            }
+            document.querySelector('.tab.start-tab').classList.add('active');
+        }
+
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            if (pageId === 'start') pageStart.classList.add('active');
+            else if (pageId === 'question') pageQuestion.classList.add('active');
+            else if (pageId === 'results') pageResults.classList.add('active');
+        }
+
+        function setActiveTab(tabId) {
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            let selector;
+            if (tabId === 'start') selector = '.tab.start-tab';
+            else if (tabId === 'results') selector = '.tab.result-tab';
+            else selector = `.tab[data-tab="${tabId}"]`;
+            const tab = document.querySelector(selector);
+            if (tab) tab.classList.add('active');
+        }
+
+        function updateTabStatus() {
+            for (let i = 0; i < state.totalQuestions; i++) {
+                const tab = document.querySelector(`.tab[data-tab="q${i+1}"]`);
+                if (!tab) continue;
+                
+                tab.classList.remove('status-correct', 'status-wrong', 'status-unanswered', 'status-answered');
+                
+                const userSet = state.userAnswers[i];
+                if (!userSet || userSet.size === 0) {
+                    tab.classList.add('status-unanswered');
+                } else {
+                    tab.classList.add('status-answered');
+                }
+            }
+        }
+
+        function updateAnswerState(index) {
+            const inputs = optionsContainer.querySelectorAll('input');
+            const set = new Set();
+            
+            inputs.forEach(input => {
+                if (input.checked) {
+                    set.add(parseInt(input.value));
+                }
+            });
+            
+            state.userAnswers[index] = set;
+            updateTabStatus();
+        }
+
+        function renderQuestion(index) {
+            if (!state.questions.length || index < 0 || index >= state.questions.length) return;
+            const q = state.questions[index];
+            questionText.textContent = q.question;
+            optionsContainer.innerHTML = '';
+            const multiple = q.multiple;
+            const inputType = multiple ? 'checkbox' : 'radio';
+            const name = `q_${index}`;
+            const finished = state.testFinished;
+            const userSet = state.userAnswers[index] || new Set();
+            const correctSet = new Set(q.correct);
+
+            q.options.forEach((opt, optIndex) => {
+                const div = document.createElement('div');
+                div.className = 'option-item';
+                const input = document.createElement('input');
+                input.type = inputType;
+                input.name = multiple ? `q_${index}_${optIndex}` : name;
+                input.value = optIndex;
+                input.dataset.index = optIndex;
+                input.disabled = finished;
+
+                if (userSet.has(optIndex)) {
+                    input.checked = true;
+                }
+
+                const label = document.createElement('label');
+                label.textContent = opt;
+
+                const emojiSpan = document.createElement('span');
+                emojiSpan.className = 'emoji-indicator';
+
+                if (finished) {
+                    const isUserSelected = userSet.has(optIndex);
+                    const isCorrectAnswer = correctSet.has(optIndex);
+                    if (userSet.size === 0) {
+                        div.classList.add('neutral-answer');
+                        emojiSpan.textContent = '';
+                    } else if (isCorrectAnswer && isUserSelected) {
+                        div.classList.add('correct-answer');
+                        emojiSpan.textContent = '✅';
+                    } else if (isCorrectAnswer && !isUserSelected) {
+                        div.classList.add('correct-answer');
+                        emojiSpan.textContent = '✅';
+                    } else if (!isCorrectAnswer && isUserSelected) {
+                        div.classList.add('wrong-answer');
+                        emojiSpan.textContent = '❌';
+                    } else {
+                        div.classList.add('neutral-answer');
+                        emojiSpan.textContent = '';
+                    }
+                } else {
+                    div.classList.add('neutral-answer');
+                    emojiSpan.textContent = '';
+                }
+
+                div.appendChild(input);
+                div.appendChild(label);
+                div.appendChild(emojiSpan);
+
+                if (!finished) {
+                    div.addEventListener('click', function(e) {
+                        if (e.target.tagName === 'INPUT') return;
+                        
+                        const inp = this.querySelector('input');
+                        if (!inp) return;
+                        
+                        if (multiple) {
+                            inp.checked = !inp.checked;
+                        } else {
+                            const allInputs = this.parentElement.querySelectorAll(`input[name="${inp.name}"]`);
+                            allInputs.forEach(i => i.checked = false);
+                            inp.checked = true;
+                        }
+                        
+                        updateAnswerState(index);
+                    });
+                }
+
+                optionsContainer.appendChild(div);
+            });
+
+            const isFirst = index === 0;
+            const isLast = index === state.totalQuestions - 1;
+            prevBtn.style.display = (isFirst || finished) ? 'none' : 'inline-block';
+            nextBtn.style.display = (isLast || finished) ? 'none' : 'inline-block';
+            finishBtn.style.display = (isLast && !finished) ? 'inline-block' : 'none';
+        }
+
+        function goToQuestion(index) {
+            if (index < 0 || index >= state.totalQuestions) return;
+            state.currentIndex = index;
+            showPage('question');
+            setActiveTab(`q${index+1}`);
+            renderQuestion(index);
+        }
+
+        function computeResults() {
+            let answered = 0;
+            let correct = 0;
+            for (let i = 0; i < state.totalQuestions; i++) {
+                const q = state.questions[i];
+                const userSet = state.userAnswers[i];
+                if (!userSet || userSet.size === 0) continue;
+                answered++;
+                const correctSet = new Set(q.correct);
+                if (userSet.size === correctSet.size && [...userSet].every(v => correctSet.has(v))) {
+                    correct++;
+                }
+            }
+            const unanswered = state.totalQuestions - answered;
+            const percent = answered === 0 ? 0 : Math.round((correct / answered) * 100);
+            return { answered, unanswered, correct, percent };
+        }
+
+        function displayResults() {
+            const res = computeResults();
+            answeredCount.textContent = res.answered;
+            unansweredCount.textContent = res.unanswered;
+            correctCount.textContent = res.correct;
+            percentCorrect.textContent = res.percent + '%';
+            const allAnswered = res.answered === state.totalQuestions;
+            const passed = allAnswered && res.correct >= 26;
+            if (passed) {
+                passMessage.textContent = '✅ Тест пройден';
+                passMessage.className = 'pass-message';
+            } else {
+                passMessage.textContent = allAnswered ? '❌ Тест не пройден (нужно 26 и более верных)' : '📌 Ответьте на все вопросы';
+                passMessage.className = 'pass-message fail-message';
+            }
+        }
+
+        function loadQuestions(questions) {
+            state.questions = questions.slice(0, 40);
+            state.userAnswers = new Array(state.questions.length).fill(null).map(() => new Set());
+            state.totalQuestions = state.questions.length;
+            state.questionsLoaded = true;
+            state.testFinished = false;
+
+            document.querySelectorAll('.tab.question-tab').forEach(t => t.classList.remove('disabled'));
+            document.querySelector('.tab.result-tab').classList.add('disabled');
+
+            buildTabs();
+            updateTabStatus();
+            goToQuestion(0);
+            fileInfo.textContent = `✅ Загружено ${state.totalQuestions} вопросов`;
+        }
+
+		function loadChapterQuestions(chapter) {
+			const fileName = chapterFiles[chapter];
+			if (!fileName) {
+				alert('Файл для данной главы не найден');
+				return;
+			}
+
+			fileInfo.textContent = `Загрузка ${fileName}...`;
+			
+			fetch(fileName)
+				.then(response => {
+					if (!response.ok) {
+						throw new Error(`HTTP error! status: ${response.status}`);
+					}
+					return response.json();
+				})
+				.then(data => {
+					if (!Array.isArray(data) || data.length < 40) {
+						alert(`Ошибка: файл ${fileName} должен содержать массив как минимум из 40 вопросов.`);
+						fileInfo.textContent = 'Ошибка загрузки';
+						return;
+					}
+					
+					// Валидация всех вопросов
+					for (let i = 0; i < data.length; i++) {
+						const q = data[i];
+						if (!q.question || !Array.isArray(q.options) || q.options.length < 2 || !Array.isArray(q.correct) || q.correct.length === 0) {
+							alert(`Ошибка в вопросе ${i+1} в файле ${fileName}: проверьте структуру (question, options, correct).`);
+							fileInfo.textContent = 'Ошибка загрузки';
+							return;
+						}
+						if (q.multiple === undefined) {
+							q.multiple = q.correct.length > 1;
+						}
+					}
+					
+					// Рандомный выбор 40 вопросов
+					const shuffled = [...data].sort(() => Math.random() - 0.5);
+					const selectedQuestions = shuffled.slice(0, 40);
+					
+					loadQuestions(selectedQuestions);
+				})
+				.catch(error => {
+					alert(`Ошибка загрузки файла ${fileName}: ${error.message}`);
+					fileInfo.textContent = 'Ошибка загрузки';
+				});
+		}
+
+        function initApp() {
+            state.questions = [];
+            state.userAnswers = [];
+            state.currentIndex = -1;
+            state.testFinished = false;
+            state.questionsLoaded = false;
+            state.totalQuestions = 40;
+
+            showPage('start');
+            setActiveTab('start');
+            document.querySelectorAll('.tab.question-tab, .tab.result-tab').forEach(t => t.classList.add('disabled'));
+            buildTabs();
+            document.querySelector('.tab.start-tab').classList.add('active');
+            prevBtn.style.display = 'none';
+            nextBtn.style.display = 'none';
+            finishBtn.style.display = 'none';
+            fileInfo.textContent = 'Файл не выбран';
+            passMessage.textContent = '';
+        }
+
+        function loadQuestionsFromFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = JSON.parse(e.target.result);
+                    if (!Array.isArray(data) || data.length < 40) {
+                        alert('Ошибка: файл должен содержать массив как минимум из 40 вопросов.');
+                        return;
+                    }
+                    for (let i = 0; i < 40; i++) {
+                        const q = data[i];
+                        if (!q.question || !Array.isArray(q.options) || q.options.length < 2 || !Array.isArray(q.correct) || q.correct.length === 0) {
+                            alert(`Ошибка в вопросе ${i+1}: проверьте структуру (question, options, correct).`);
+                            return;
+                        }
+                        if (q.multiple === undefined) {
+                            q.multiple = q.correct.length > 1;
+                        }
+                    }
+                    loadQuestions(data);
+                } catch (err) {
+                    alert('Ошибка чтения JSON: ' + err.message);
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function downloadTemplate() {
+            const template = [];
+            for (let i = 1; i <= 40; i++) {
+                template.push({
+                    question: `Вопрос ${i}: Сформулируйте вопрос по ISTQB`,
+                    options: [
+                        'Вариант A',
+                        'Вариант B',
+                        'Вариант C',
+                        'Вариант D'
+                    ],
+                    correct: [0],
+                    multiple: false
+                });
+            }
+            
+            const blob = new Blob([JSON.stringify(template, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'istqb_template.json';
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            URL.revokeObjectURL(url);
+        }
+
+        // Обработчики событий
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', function(e) {
+            if (this.files && this.files[0]) {
+                loadQuestionsFromFile(this.files[0]);
+            }
+            this.value = '';
+        });
+
+        downloadTemplateBtn.addEventListener('click', downloadTemplate);
+
+        // Обработчики для кнопок глав
+        document.querySelectorAll('.btn-chapter').forEach(btn => {
+            btn.addEventListener('click', function() {
+                const chapter = this.dataset.chapter;
+                loadChapterQuestions(chapter);
+            });
+        });
+
+        tabContainer.addEventListener('click', function(e) {
+            const tab = e.target.closest('.tab');
+            if (!tab || tab.classList.contains('disabled')) return;
+            const tabId = tab.dataset.tab;
+            if (tabId === 'start') {
+                showPage('start');
+                setActiveTab('start');
+                state.currentIndex = -1;
+            } else if (tabId === 'results') {
+                if (!state.testFinished) return;
+                showPage('results');
+                setActiveTab('results');
+                displayResults();
+            } else if (tabId && tabId.startsWith('q')) {
+                if (!state.questionsLoaded) return;
+                const num = parseInt(tabId.substring(1));
+                const idx = num - 1;
+                if (idx >= 0 && idx < state.totalQuestions) {
+                    goToQuestion(idx);
+                }
+            }
+        });
+
+        prevBtn.addEventListener('click', function() {
+            if (state.currentIndex > 0 && !state.testFinished) {
+                goToQuestion(state.currentIndex - 1);
+            }
+        });
+
+        nextBtn.addEventListener('click', function() {
+            if (state.currentIndex < state.totalQuestions - 1 && !state.testFinished) {
+                goToQuestion(state.currentIndex + 1);
+            }
+        });
+
+        finishBtn.addEventListener('click', function() {
+            confirmModal.classList.add('open');
+        });
+
+        modalReturn.addEventListener('click', function() {
+            confirmModal.classList.remove('open');
+        });
+
+        modalConfirm.addEventListener('click', function() {
+            confirmModal.classList.remove('open');
+            state.testFinished = true;
+
+            document.querySelectorAll('.tab.question-tab').forEach(t => t.classList.remove('disabled'));
+            document.querySelector('.tab.result-tab').classList.remove('disabled');
+            
+            for (let i = 0; i < state.totalQuestions; i++) {
+                const tab = document.querySelector(`.tab[data-tab="q${i+1}"]`);
+                if (!tab) continue;
+                tab.classList.remove('status-unanswered', 'status-answered');
+                const userSet = state.userAnswers[i];
+                if (!userSet || userSet.size === 0) {
+                    tab.classList.add('status-unanswered');
+                } else {
+                    const q = state.questions[i];
+                    const correctSet = new Set(q.correct);
+                    const isCorrect = userSet.size === correctSet.size && [...userSet].every(v => correctSet.has(v));
+                    if (isCorrect) {
+                        tab.classList.add('status-correct');
+                    } else {
+                        tab.classList.add('status-wrong');
+                    }
+                }
+            }
+
+            showPage('results');
+            setActiveTab('results');
+            displayResults();
+        });
+
+        resetBtn.addEventListener('click', function() {
+            initApp();
+            fileInput.value = '';
+            fileInfo.textContent = 'Файл не выбран';
+        });
+
+        initApp();
+    })();
+</script>
+</body>
+</html>
